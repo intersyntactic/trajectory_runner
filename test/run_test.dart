@@ -22,7 +22,7 @@ import 'package:is_flight_rules/is_flight_rules.dart'
     show
         AnyEffort,
         AnyModel,
-        InThread,
+        AtTrajectoryAddress,
         MayChooseCallSettings,
         Person,
         ProgramsNetwork,
@@ -109,7 +109,9 @@ void main() {
             MayChooseCallSettings(
               name: RuleName.parse('choose-$signIn-$n')!,
               who: Person(nick),
-              where: InThread(AddressInExternalSystem.parse(threadOf(n))!),
+              where: AtTrajectoryAddress(
+                AddressInExternalSystem.parse(threadOf(n))!,
+              ),
               signIn: ModelSignInName.parse(signIn)!,
               models: const AnyModel(),
               effort: const AnyEffort(),
