@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'dart:math' show min;
 import 'dart:typed_data';
 
-import 'package:is_airlock_api/is_airlock_api.dart'
-    show JsonObject, WaitingToStart;
+import 'package:checked_json/checked_json.dart' show JsonObject;
+import 'package:is_airlock_api/is_airlock_api.dart' show WaitingToStart;
 import 'package:is_content_id/is_content_id.dart' show ObjectId;
 import 'package:is_docking_station_api/trajectory_followers.dart'
     show
