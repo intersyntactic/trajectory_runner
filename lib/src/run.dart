@@ -26,6 +26,8 @@ import 'package:is_model_vocabulary/is_model_vocabulary.dart'
 import 'package:is_pool_user_vocabulary/is_pool_user_vocabulary.dart'
     show LoopUser, Suit;
 import 'package:is_shapes/is_shapes.dart' show MissionId, TrajectoryId;
+import 'package:is_tool_definition_vocabulary/is_tool_definition_vocabulary.dart'
+    show ProposalCheck;
 import 'package:is_trajectory_runner_api/is_trajectory_runner_api.dart'
     show UsersAssignedToTrajectory, WaitingToStart;
 
@@ -95,11 +97,7 @@ Future<void> runTrajectoryRunner({
   Future<void> wait(TrajectoryId trajectory, String why) async {
     if (!waiting.add(trajectory)) return;
     say('${trajectory.hex}: waiting to start: $why');
-    await send(
-      WaitingToStart.kind,
-      null,
-      WaitingToStart(trajectory).toBody(),
-    );
+    await send(WaitingToStart.kind, null, WaitingToStart(trajectory).toBody());
   }
 
   /// False when the machine refused a step, so trying again may help.
@@ -326,7 +324,10 @@ Future<void> runTrajectoryRunner({
         switch (readForTrajectoryFollowers(
           bytes,
           logbookId: id,
-          trajectoryMakeup: TrajectoryMakeup.fromJson,
+          // The airlock checks each proposal when the model calls the tool;
+          // the makeup is only passed on to the loop here.
+          trajectoryMakeup: (json) =>
+              TrajectoryMakeup.fromJson(json, check: ProposalCheck.none),
           rulesTable: RulesTable.fromJson,
         )) {
           // A settings choice is the airlock's to judge; it is routed as any
