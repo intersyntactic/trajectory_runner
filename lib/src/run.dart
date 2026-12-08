@@ -1,10 +1,7 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:math' show min;
 import 'dart:typed_data';
 
-import 'package:checked_json/checked_json.dart' show JsonObject;
-import 'package:is_airlock_api/is_airlock_api.dart' show WaitingToStart;
 import 'package:is_content_id/is_content_id.dart' show ObjectId;
 import 'package:is_docking_station_api/trajectory_followers.dart'
     show
@@ -29,14 +26,13 @@ import 'package:is_model_vocabulary/is_model_vocabulary.dart'
 import 'package:is_pool_user_vocabulary/is_pool_user_vocabulary.dart'
     show LoopUser, Suit;
 import 'package:is_shapes/is_shapes.dart' show MissionId, TrajectoryId;
+import 'package:is_trajectory_runner_api/is_trajectory_runner_api.dart'
+    show UsersAssignedToTrajectory, WaitingToStart;
 
 import 'loop_limit_per_model_sign_in.dart';
 import 'starts_and_stops_trajectory_processes.dart';
 import 'trajectory_router.dart';
-import 'users_assigned_to_trajectory.dart';
 import 'users_to_hand_out.dart';
-
-final waitingToStartKind = Kind.parse(WaitingToStart.kind)!;
 
 /// A live trajectory as its start admitted it, with the sign-ins the newest
 /// rules version could let its calls go as.
@@ -100,9 +96,9 @@ Future<void> runTrajectoryRunner({
     if (!waiting.add(trajectory)) return;
     say('${trajectory.hex}: waiting to start: $why');
     await send(
-      waitingToStartKind,
+      WaitingToStart.kind,
       null,
-      utf8.encode(jsonEncode(WaitingToStart(trajectory).toJson())),
+      WaitingToStart(trajectory).toBody(),
     );
   }
 
@@ -141,7 +137,7 @@ Future<void> runTrajectoryRunner({
       final root = await send(
         UsersAssignedToTrajectory.kind,
         null,
-        users.encode(),
+        users.toBody(),
       );
       if (!usersToHandOut.take(users, root)) {
         throw StateError('${users.loopUser}: not taken after ready');
@@ -297,7 +293,7 @@ Future<void> runTrajectoryRunner({
       case Entry(:final kind, :final id, :final body)
           when kind == UsersAssignedToTrajectory.kind:
         final users =
-            UsersAssignedToTrajectory.decode(body) ??
+            UsersAssignedToTrajectory.parse(body) ??
             (throw EntryUnreadable(id, 'not users assigned to a trajectory'));
         // An assignment recorded after its trajectory closed holds nothing:
         // the close already freed whatever the trajectory held.
@@ -320,15 +316,12 @@ Future<void> runTrajectoryRunner({
         router.rooted(users.trajectory, item);
         if (caughtUp) deliver(users.trajectory, item);
       case Entry(:final kind, :final id, :final body)
-          when kind == waitingToStartKind:
-        try {
-          waiting.add(
-            WaitingToStart.fromJson(JsonObject.decode(utf8.decode(body)))
-                .trajectory,
-          );
-        } on FormatException catch (e) {
-          throw EntryUnreadable(id, e.message);
-        }
+          when kind == WaitingToStart.kind:
+        waiting.add(
+          (WaitingToStart.parse(body) ??
+                  (throw EntryUnreadable(id, 'not waiting to start')))
+              .trajectory,
+        );
       case Entry(:final id, recorded: final bytes):
         switch (readForTrajectoryFollowers(
           bytes,
