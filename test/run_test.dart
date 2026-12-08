@@ -12,8 +12,8 @@ import 'package:is_docking_station_api/is_docking_station_api.dart'
         ChosenInDialog,
         DockingStationEntryKind,
         MissionEnded,
-        NoTranslatorForSource,
         OperatorName,
+        RelayedEventUnreadable,
         TrajectoryClosedByOperator,
         encodeDecision;
 import 'package:is_conversation_vocabulary/is_conversation_vocabulary.dart'
@@ -192,7 +192,7 @@ void main() {
 
   Entry notAdmitted() {
     final (kind, body) = encodeDecision(
-      NoTranslatorForSource(ObjectId.parse('f6' * 32)!, by: DecidedBy.rules),
+      RelayedEventUnreadable(ObjectId.parse('f6' * 32)!, by: DecidedBy.rules),
     );
     return entry(kind, null, body);
   }
