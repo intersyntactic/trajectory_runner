@@ -8,7 +8,8 @@ import 'dart:typed_data';
 
 import 'package:checked_json/checked_json.dart'
     show decodeJsonRefusingDuplicateKeysAndUnsafeIntegers;
-import 'package:is_trajectory_runner/is_trajectory_runner.dart';
+import 'package:is_trajectory_runner_api/is_trajectory_runner_api.dart'
+    show UsersAssignedToTrajectory;
 
 Future<void> main() async {
   var read = 0;
@@ -25,7 +26,7 @@ Future<void> main() async {
     }
     final index = line.substring(0, tab);
     final body = line.substring(tab + 1);
-    if (UsersAssignedToTrajectory.decode(
+    if (UsersAssignedToTrajectory.parse(
           Uint8List.fromList(utf8.encode(body)),
         ) ==
         null) {

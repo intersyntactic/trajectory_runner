@@ -45,6 +45,8 @@ import 'package:is_shapes/is_shapes.dart'
         PersonName,
         RuleName,
         TrajectoryId;
+import 'package:is_trajectory_runner_api/is_trajectory_runner_api.dart'
+    show UsersAssignedToTrajectory, WaitingToStart;
 import 'package:test/test.dart';
 
 void main() {
@@ -78,7 +80,7 @@ void main() {
       mission: mission,
       loopUser: n == null ? OneUser.root : LoopUser.parse('loop-$n')!,
       suit: n == null ? OneUser.root : Suit.parse('suit-$n')!,
-    ).encode(),
+    ).toBody(),
     on: trajectory,
   );
 
@@ -481,7 +483,7 @@ void main() {
         'start loop-1',
       ]);
       expect(
-        UsersAssignedToTrajectory.decode(l.sent.single.body)!.trajectory,
+        UsersAssignedToTrajectory.parse(l.sent.single.body)!.trajectory,
         trajectoryOf(p2),
       );
 
@@ -531,7 +533,7 @@ void main() {
       '{"trajectory":"${trajectoryOf(p3).hex}"}',
     );
     expect(l.sent[2].previous, isNull);
-    final first = UsersAssignedToTrajectory.decode(l.sent[0].body)!;
+    final first = UsersAssignedToTrajectory.parse(l.sent[0].body)!;
     expect(first.trajectory, trajectoryOf(p1));
     expect(first.mission, missionOf(p1), reason: 'ids hash the bytes');
     expect(l.router.history(trajectoryOf(p1)).map((e) => e.id), [
@@ -548,7 +550,7 @@ void main() {
     await pumpEventQueue();
     expect(kindsOf(l.sent.skip(5)), ['users-assigned-to-trajectory']);
     expect(
-      UsersAssignedToTrajectory.decode(l.sent[5].body)!.trajectory,
+      UsersAssignedToTrajectory.parse(l.sent[5].body)!.trajectory,
       trajectoryOf(p3),
     );
     expect(l.machine.calls.skip(15), [
@@ -573,7 +575,7 @@ void main() {
       ..add(p2)
       ..add(
         entry(
-          waitingToStartKind,
+          WaitingToStart.kind,
           null,
           Uint8List.fromList(
             utf8.encode('{"trajectory":"${trajectoryOf(p2).hex}"}'),
@@ -640,7 +642,7 @@ void main() {
     await pumpEventQueue();
     expect(kindsOf(l.sent.skip(5)), ['users-assigned-to-trajectory']);
     expect(
-      UsersAssignedToTrajectory.decode(l.sent[5].body)!.trajectory,
+      UsersAssignedToTrajectory.parse(l.sent[5].body)!.trajectory,
       trajectoryOf(p3),
       reason: 'the oldest waiting takes the free claude place',
     );
@@ -676,7 +678,7 @@ void main() {
       'start loop-1',
     ]);
     expect(
-      UsersAssignedToTrajectory.decode(l.sent[3].body)!.trajectory,
+      UsersAssignedToTrajectory.parse(l.sent[3].body)!.trajectory,
       trajectoryOf(p3),
     );
     expect(l.router.history(trajectoryOf(p1)), isEmpty);
@@ -711,7 +713,7 @@ void main() {
       'start loop-1',
     ]);
     expect(
-      UsersAssignedToTrajectory.decode(l.sent[2].body)!.trajectory,
+      UsersAssignedToTrajectory.parse(l.sent[2].body)!.trajectory,
       trajectoryOf(p2),
     );
     expect(l.router.history(trajectoryOf(p1)), isEmpty);
@@ -842,7 +844,7 @@ void main() {
       'users-assigned-to-trajectory',
       'waiting-to-start',
     ]);
-    final first = UsersAssignedToTrajectory.decode(l.sent.first.body)!;
+    final first = UsersAssignedToTrajectory.parse(l.sent.first.body)!;
     expect((first.loopUser, first.suit), (OneUser.root, OneUser.root));
 
     l.logbook.add(closed(p1, 1));
@@ -858,7 +860,7 @@ void main() {
       'start root',
     ]);
     expect(
-      UsersAssignedToTrajectory.decode(l.sent.last.body)!.trajectory,
+      UsersAssignedToTrajectory.parse(l.sent.last.body)!.trajectory,
       trajectoryOf(p2),
     );
 
@@ -952,7 +954,7 @@ void main() {
         'start $loop',
       ]);
       expect(
-        UsersAssignedToTrajectory.decode(l.sent.last.body)!.trajectory,
+        UsersAssignedToTrajectory.parse(l.sent.last.body)!.trajectory,
         trajectoryOf(p2),
       );
 
@@ -990,7 +992,7 @@ void main() {
       ..add(const CaughtUp(null));
     await pumpEventQueue();
     expect(
-      UsersAssignedToTrajectory.decode(l.sent.single.body)!.trajectory,
+      UsersAssignedToTrajectory.parse(l.sent.single.body)!.trajectory,
       trajectoryOf(p2),
     );
 
@@ -1065,7 +1067,7 @@ void main() {
       await pumpEventQueue();
       expect(kindsOf(l.sent.skip(2)), ['users-assigned-to-trajectory']);
       expect(
-        UsersAssignedToTrajectory.decode(l.sent[2].body)!.trajectory,
+        UsersAssignedToTrajectory.parse(l.sent[2].body)!.trajectory,
         trajectoryOf(p2),
       );
 

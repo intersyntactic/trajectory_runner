@@ -9,5 +9,4 @@ export 'src/proposal_an_outcome_answers.dart';
 export 'src/run.dart';
 export 'src/starts_and_stops_trajectory_processes.dart';
 export 'src/trajectory_router.dart';
-export 'src/users_assigned_to_trajectory.dart';
 export 'src/users_to_hand_out.dart';

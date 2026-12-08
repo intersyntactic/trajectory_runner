@@ -3,9 +3,10 @@ import 'dart:collection';
 import 'package:is_content_id/is_content_id.dart' show ObjectId;
 import 'package:is_pool_user_vocabulary/is_pool_user_vocabulary.dart';
 import 'package:is_shapes/is_shapes.dart' show MissionId, TrajectoryId;
+import 'package:is_trajectory_runner_api/is_trajectory_runner_api.dart'
+    show UsersAssignedToTrajectory;
 
 import 'starts_and_stops_trajectory_processes.dart';
-import 'users_assigned_to_trajectory.dart';
 
 /// The users this box hands its trajectories, and which trajectory holds
 /// which. Rebuilt from the logbook on every start.

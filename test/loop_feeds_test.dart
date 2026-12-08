@@ -14,6 +14,8 @@ import 'package:is_trajectory_runner/is_trajectory_runner.dart';
 import 'package:is_pool_user_vocabulary/is_pool_user_vocabulary.dart'
     show LoopUser;
 import 'package:is_shapes/is_shapes.dart' show TrajectoryId;
+import 'package:is_trajectory_runner_api/is_trajectory_runner_api.dart'
+    show UsersAssignedToTrajectory;
 import 'package:test/test.dart';
 
 void main() {
