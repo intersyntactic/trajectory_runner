@@ -51,7 +51,6 @@ import 'package:test/test.dart';
 
 void main() {
   final turn = Kind.parse('turn')!;
-  final returned = Kind.parse('returned')!;
   Entry entry(
     Kind kind,
     ObjectId? previous,
@@ -265,10 +264,7 @@ void main() {
     final machine = _Machine();
     final delivered = <(TrajectoryId, Entry)>[];
     final scheduled = <(Duration, void Function())>[];
-    final router = TrajectoryRouter(
-      outcomeKinds: {returned},
-      proposalOf: (_, body) => ObjectId.parse(utf8.decode(body)),
-    );
+    final router = TrajectoryRouter();
     final run = runTrajectoryRunner(
       subscribe: () => logbook.stream,
       send: (kind, previous, body) async {
@@ -332,24 +328,18 @@ void main() {
 
     final a2 = said(a, a1.id, 'a2');
     final b1 = said(b, rootB.id, 'b1');
-    final outcome = entry(
-      returned,
-      null,
-      Uint8List.fromList(utf8.encode(a2.id.hex)),
-    );
     l.logbook
       ..add(a2)
       ..add(b1)
-      ..add(entry(turn, null, Uint8List(0)))
-      ..add(outcome);
+      ..add(entry(turn, null, Uint8List(0)));
     await pumpEventQueue();
-    expect(l.delivered, [(a, a2), (b, b1), (a, outcome)]);
+    expect(l.delivered, [(a, a2), (b, b1)]);
 
     l.logbook
       ..add(ended(mission))
       ..add(said(a, a2.id, 'late'));
     await pumpEventQueue();
-    expect(l.delivered, hasLength(3), reason: 'nothing after the end');
+    expect(l.delivered, hasLength(2), reason: 'nothing after the end');
     expect(l.router.history(a), isEmpty);
     expect(l.machine.calls, ['stop loop-1', 'close suit-1']);
 

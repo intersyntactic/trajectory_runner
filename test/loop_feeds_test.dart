@@ -46,10 +46,7 @@ void main() {
     dir = await Directory.systemTemp.createTemp('feeds');
     await Directory('${dir.path}/loop-1').create();
     await Directory('${dir.path}/loop-2').create();
-    router = TrajectoryRouter(
-      outcomeKinds: {returned},
-      proposalOf: (_, body) => ObjectId.parse(utf8.decode(body)),
-    );
+    router = TrajectoryRouter();
     feeds = LoopFeeds(
       dir: dir.path,
       router: router,
@@ -64,20 +61,19 @@ void main() {
 
   tearDown(() => dir.delete(recursive: true));
 
-  test("a loop gets its own trajectory's entries, an outcome by its "
-      "proposal's id, and nothing of another's; then new ones live", () async {
+  test("a loop gets its own trajectory's entries and nothing of another's; "
+      'then new ones live', () async {
     final rootA = entry(UsersAssignedToTrajectory.kind, null, 'a', on: a);
     final rootB = entry(UsersAssignedToTrajectory.kind, null, 'b', on: b);
     router
       ..rooted(a, rootA)
       ..rooted(b, rootB);
     final proposal = entry(turn, rootA.id, 'propose', on: a);
-    final outcome = entry(returned, null, proposal.id.hex);
+    final outcome = entry(returned, proposal.id, 'outcome', on: a);
     for (final e in [
       proposal,
       entry(turn, rootB.id, 'b only', on: b),
-      // A `returned` that answers no proposal goes nowhere.
-      entry(returned, null, 'not a proposal'),
+      entry(returned, null, 'stamped nothing'),
       outcome,
     ]) {
       router.route(e);
@@ -93,8 +89,8 @@ void main() {
     expect(seen, [
       (rootA.id, a),
       (proposal.id, a),
-      (outcome.id, null),
-    ], reason: "each entry carries the logbook's stamp, or none");
+      (outcome.id, a),
+    ], reason: "each entry carries the logbook's stamp");
     expect(got.current, isA<CaughtUp>());
 
     final live = entry(turn, proposal.id, 'live', on: a);

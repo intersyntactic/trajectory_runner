@@ -1,5 +1,5 @@
 // Each loop is handed its own trajectory's entries and no other's: those the
-// logbook stamps with it, and the airlock's outcomes for its proposals.
+// logbook stamps with it.
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -14,7 +14,6 @@ import 'package:test/test.dart';
 
 void main() {
   final turn = Kind.parse('turn')!;
-  final returned = Kind.parse('returned')!;
   final replyChunk = Kind.parse('reply-chunk')!;
 
   Entry frame(Kind kind, ObjectId? previous, String body, {TrajectoryId? on}) {
@@ -36,10 +35,7 @@ void main() {
   late Entry rootA, rootB;
 
   setUp(() {
-    router = TrajectoryRouter(
-      outcomeKinds: {returned},
-      proposalOf: (_, body) => ObjectId.parse(utf8.decode(body)),
-    );
+    router = TrajectoryRouter();
     rootA = frame(UsersAssignedToTrajectory.kind, null, 'a', on: a);
     rootB = frame(UsersAssignedToTrajectory.kind, null, 'b', on: b);
     router
@@ -70,33 +66,14 @@ void main() {
     expect(router.history(a), [rootA]);
   });
 
-  test("an outcome goes to its proposal's trajectory by its id; the "
-      "airlock's chain doesn't carry it there", () {
+  test("the airlock's decision and outcome on a proposal go to the "
+      "trajectory they are stamped with, though they hang off its chain", () {
     final proposal = frame(turn, rootA.id, 'propose', on: a);
-    router.route(proposal);
-    final decided = frame(turn, null, 'airlock chain start');
-    final outcome = frame(returned, decided.id, proposal.id.hex);
-    expect(router.route(decided), isNull);
-    expect(router.route(outcome), a);
-    expect(router.route(frame(turn, outcome.id, 'airlock next')), isNull);
-  });
-
-  test('a body naming a live proposal, under a kind not counted as an '
-      'outcome, goes nowhere', () {
-    final proposal = frame(turn, rootA.id, 'propose', on: a);
-    router.route(proposal);
-    final decided = frame(turn, null, 'airlock chain start');
-    final other = Kind.parse('another-outcome-kind')!;
-    expect(router.route(decided), isNull);
-    expect(router.route(frame(other, decided.id, proposal.id.hex)), isNull);
-    expect(router.history(a), [rootA, proposal]);
-  });
-
-  test('an outcome answering no live proposal, or no proposal, goes '
-      'nowhere', () {
-    final elsewhere = frame(turn, null, 'x');
-    expect(router.route(frame(returned, null, elsewhere.id.hex)), isNull);
-    expect(router.route(frame(returned, null, 'a plain line')), isNull);
+    final decided = frame(turn, null, 'decision on the proposal', on: a);
+    final outcome = frame(turn, decided.id, 'outcome', on: a);
+    expect([proposal, decided, outcome].map(router.route), [a, a, a]);
+    expect(router.history(a), [rootA, proposal, decided, outcome]);
+    expect(router.route(frame(turn, decided.id, 'unstamped')), isNull);
   });
 
   test('an admission goes to the trajectory it started or was placed on, '

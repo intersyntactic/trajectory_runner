@@ -1,9 +1,6 @@
 import 'dart:io';
 
-import 'package:is_airlock_api/is_airlock_api.dart'
-    show outcomeOfProposedActionKind;
 import 'package:is_logbook_client/is_logbook_client.dart';
-import 'package:is_logbook_format/is_logbook_format.dart' show Kind;
 import 'package:is_trajectory_runner/is_trajectory_runner.dart';
 
 /// Exit status for a missing or unreadable setting; systemd should not
@@ -61,10 +58,7 @@ Future<void> main() async {
 
   final reader = LogbookReader(readSocket);
   final writer = LogbookWriter(writeSocket);
-  final router = TrajectoryRouter(
-    outcomeKinds: {Kind.parse(outcomeOfProposedActionKind)!},
-    proposalOf: proposalAnOutcomeAnswers,
-  );
+  final router = TrajectoryRouter();
   final feeds = LoopFeeds(
     dir: feedDir,
     router: router,
