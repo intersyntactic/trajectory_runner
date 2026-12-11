@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:is_airlock_api/is_airlock_api.dart'
-    show outcomeOfProposedActionKind, proposalRejectedToJson;
+    show AirlockRefusalOfUndecidedEntry, outcomeOfProposedActionKind;
 import 'package:is_content_id/is_content_id.dart' show ObjectId;
 import 'package:is_logbook_client/is_logbook_client.dart' show Entry;
 import 'package:is_logbook_format/is_logbook_format.dart' show Kind;
@@ -41,10 +41,19 @@ void main() {
     final proposal = entry(turn, root.id, 'proposes', on: a);
     expect(router.route(proposal), a);
 
+    final refusal = AirlockRefusalOfUndecidedEntry.onTrajectoryNeverDecided(
+      proposal.recorded,
+      .admissionUnreadable,
+    );
+    final deny = entry(
+      Kind.airlockDecisionOnAction,
+      null,
+      String.fromCharCodes(refusal.toEntryBody()),
+    );
     final refused = entry(
       outcomeKind,
-      null,
-      jsonEncode(proposalRejectedToJson(proposal.entryId, 'not allowed')),
+      deny.id,
+      jsonEncode(refusal.outcomeToJson()),
     );
     expect(router.route(refused), a);
     expect(router.history(a).last, refused);
